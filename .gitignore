@@ -1,3 +1,5 @@
-MRAG/.env
 MRAG/data/
 chroma_db/
+backend/.env
+MRAG/.env
+backend/storage/
