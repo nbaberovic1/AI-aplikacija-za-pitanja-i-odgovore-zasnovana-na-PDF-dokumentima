@@ -15,6 +15,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 import base64
 from langchain_core.messages import HumanMessage
 import io
+from app.llm import vision_llm
 
 def save_pdf(file: UploadFile, session_id: str) -> str:
     original_name = Path(file.filename).stem
@@ -155,7 +156,7 @@ def encode_and_resize_image(image_path: str, max_size: int = 1024) -> str:
         img.save(buffer, format="JPEG", quality=85) 
         return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
-def summarize_image_with_gemini(image_path: str, vision_model=None) -> str:
+def summarize_image_with_gemini(image_path: str) -> str:
     if not os.path.exists(image_path):
         return ""
     
@@ -180,7 +181,7 @@ def summarize_image_with_gemini(image_path: str, vision_model=None) -> str:
         )
         
         # Snding the image and prompt to Gemini Vision for summarization
-        response = vision_model.invoke([message])
+        response = vision_llm.invoke([message])
         
         return response.content
     
@@ -189,24 +190,15 @@ def summarize_image_with_gemini(image_path: str, vision_model=None) -> str:
         return ""
 
 def summarize_visuals(visuals: list, session_id: str) -> list:
+    
     image_documents = []
-
-    # Initialization of the Gemini Vision model
-    vision_model = ChatGoogleGenerativeAI(
-        model="gemini-3.5-flash",       
-        google_api_key=GOOGLE_API_KEY,
-        max_retries=2,           
-        timeout=90,      
-        max_output_tokens=600    
-    )
-
     image_ids = []
 
     for visual in visuals:
         img_path = visual["path"]
 
         # Getting the textual summary from Gemini
-        summary_text = summarize_image_with_gemini(img_path, vision_model)
+        summary_text = summarize_image_with_gemini(img_path)
         
         if not summary_text:
             continue
