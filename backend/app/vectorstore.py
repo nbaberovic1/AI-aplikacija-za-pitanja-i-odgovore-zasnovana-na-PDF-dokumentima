@@ -14,7 +14,7 @@ embeddings = HuggingFaceEmbeddings(
 )
 
 vector_store = Chroma(
-    embedding=embeddings,
+    embedding_function=embeddings,
     collection_metadata={"hnsw:space": "cosine"},
     persist_directory=str(VECTOR_DB_DIR)
 )

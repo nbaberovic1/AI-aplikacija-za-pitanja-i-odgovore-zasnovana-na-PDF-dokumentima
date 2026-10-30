@@ -1,17 +1,16 @@
-from time import time
+import time
 from langchain_text_splitters import RecursiveCharacterTextSplitter, Language
 import pymupdf
 import os
 import numpy as np
 import pymupdf4llm
 from pathlib import Path
-from app.config import IMAGES_DIR, PDFS_DIR, GOOGLE_API_KEY
+from app.config import IMAGES_DIR, PDFS_DIR
 from app.vectorstore import vector_store
 from fastapi import UploadFile
 from langchain_core.documents import Document
 from tqdm import tqdm
 from PIL import Image
-from langchain_google_genai import ChatGoogleGenerativeAI
 import base64
 from langchain_core.messages import HumanMessage
 import io
@@ -38,7 +37,8 @@ def extract_structured_text_from_pdf(filepath: str, session_id: str) -> list:
     )
 
     raw_documents = []
-    filename = Path(filepath).name
+    # Extracting the original filename
+    file_name = Path(filepath).name.split("_",1)[-1]  
 
     # Conversion into LangChain Document objects with metadata
     for page in pages:
@@ -51,10 +51,10 @@ def extract_structured_text_from_pdf(filepath: str, session_id: str) -> list:
             page_content=text_content,
             metadata={
                 "session_id": session_id,
-                "doc_id": filepath.stem,
+                "doc_id": Path(filepath).stem,
                 "page": page.get("metadata", {}).get("page_number", 1),
-                "type": "structured_text"
-                ##"file_name": filename
+                "content_type": "structured_text",
+                "file_name": file_name
             }
         )
         raw_documents.append(doc)
@@ -79,7 +79,9 @@ def extract_visuals_from_pdf(filepath: str) -> list:
 
     pdf_doc = pymupdf.open(filepath)
     num_pages = len(pdf_doc)
-    doc_id = filepath.stem
+    doc_id = Path(filepath).stem
+    # Extracting the original filename
+    file_name = Path(filepath).name.split("_",1)[-1]  
 
     saved_visuals = []
 
@@ -111,7 +113,8 @@ def extract_visuals_from_pdf(filepath: str) -> list:
                 "doc_id": doc_id,
                 "path": image_path,
                 "page": page_num + 1,
-                "type": "image"
+                "type": "image",
+                "file_name": file_name
             })
             valid_raster_found = True
 
@@ -137,7 +140,8 @@ def extract_visuals_from_pdf(filepath: str) -> list:
                 "doc_id": doc_id,
                 "path": page_render_path,
                 "page": page_num + 1,
-                "type": "page_render"
+                "type": "page_render",
+                "file_name": file_name
             })
 
     return saved_visuals
@@ -212,9 +216,9 @@ def summarize_visuals(visuals: list, session_id: str) -> list:
                 "session_id": session_id,
                 "doc_id": visual["doc_id"],
                 "page": visual["page"],
-                "type": visual["type"],
-                "image_url": relative_image_url
-                #"file_name": filename
+                "content_type": visual["type"],
+                "image_url": relative_image_url,
+            "file_name": visual["file_name"]
             }
         )
         image_documents.append(image_doc)

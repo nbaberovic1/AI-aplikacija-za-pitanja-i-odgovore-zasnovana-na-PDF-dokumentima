@@ -1,5 +1,15 @@
 MRAG/data/
 chroma_db/
-backend/.env
-MRAG/.env
 backend/storage/
+
+# Python kompajlirani fajlovi i keš
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Okruženja i privremeni fajlovi
+.venv/
+venv/
+.env
+.pytest_cache/
