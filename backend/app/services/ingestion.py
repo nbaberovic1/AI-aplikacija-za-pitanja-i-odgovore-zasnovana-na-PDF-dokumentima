@@ -80,6 +80,7 @@ def extract_visuals_from_pdf(filepath: str) -> list:
     pdf_doc = pymupdf.open(filepath)
     num_pages = len(pdf_doc)
     doc_id = Path(filepath).stem
+
     # Extracting the original filename
     file_name = Path(filepath).name.split("_",1)[-1]  
 
@@ -144,7 +145,7 @@ def extract_visuals_from_pdf(filepath: str) -> list:
                 "file_name": file_name
             })
 
-    return saved_visuals
+    return saved_visuals, num_pages
 
 
 # Resizing and encoding the image to base64 for sending to Gemini Vision
@@ -231,15 +232,32 @@ def summarize_visuals(visuals: list, session_id: str) -> list:
     return image_documents, image_ids
 
 
-def process_pdf(filepath: str, session_id: str) -> dict:
+def process_pdf(filepath: str, session_id: str) -> tuple:
     structured_text_documents, chunk_ids  = extract_structured_text_from_pdf(filepath, session_id)
-    visuals = extract_visuals_from_pdf(filepath)
+    visuals, num_pages = extract_visuals_from_pdf(filepath)
     summarized_images_documents, image_ids = summarize_visuals(visuals, session_id)
-    return structured_text_documents + summarized_images_documents, chunk_ids + image_ids
+    return structured_text_documents + summarized_images_documents, chunk_ids + image_ids, num_pages, len(summarized_images_documents)
 
 def save_and_process_uploaded_pdf(file: UploadFile, session_id: str) -> dict:
-    destination_path = save_pdf(file, session_id)
-    all_documents, element_ids = process_pdf(destination_path, session_id)
+    try:
+        destination_path = save_pdf(file, session_id)
+        all_documents, element_ids, total_pages, image_summaries_cnt = process_pdf(destination_path, session_id)
 
-    vector_store.add_documents(documents=all_documents, ids=element_ids)
+        vector_store.add_documents(documents=all_documents, ids=element_ids)
+    except Exception as e:
+        print(f"Greška pri obradi PDF fajla {file.filename}: {e}")
+        return {
+            "status": "error", 
+            "message": str(e)
+            }
+
+    return {
+        "status": "success",
+        "session_id": session_id,
+        "doc_id": Path(destination_path).stem,       
+        "file_name": file.filename,       
+        "total_pages": total_pages,           
+        "total_chunks": len(all_documents),   
+        "images_extracted": image_summaries_cnt 
+    }
 
