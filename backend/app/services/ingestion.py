@@ -219,7 +219,7 @@ def summarize_visuals(visuals: list, session_id: str) -> list:
                 "page": visual["page"],
                 "content_type": visual["type"],
                 "image_url": relative_image_url,
-            "file_name": visual["file_name"]
+                "file_name": visual["file_name"]
             }
         )
         image_documents.append(image_doc)
