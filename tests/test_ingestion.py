@@ -5,7 +5,6 @@ import backend.app.services.ingestion as ingestion
 from pathlib import Path
 from unittest.mock import patch, mock_open
 from fastapi import UploadFile
-#from backend.app.services.ingestion import save_and_process_uploaded_pdf, save_pdf, extract_structured_text_from_pdf, extract_visuals_from_pdf, summarize_visuals
 from backend.app.config import PDFS_DIR
 
 PDF_PATH = os.path.join(PDFS_DIR, "attention_paper.pdf")
