@@ -1,0 +1,41 @@
+from pydantic import BaseModel, Field
+
+
+class QueryRequest(BaseModel):
+    query: str = Field(
+        ..., 
+        min_length=2, 
+        description="User query related to the uploaded document"
+    )
+    session_id: str = Field(
+        ..., 
+        description="Unique UUID identifier for the user session"
+    )
+    top_k: int = Field(
+        default=3, 
+        ge=1, 
+        le=10, 
+        description="Number of relevant chunks to retrieve from the vector store"
+    )
+
+class SourceResponse(BaseModel):
+    doc_id: str
+    file_name: str
+    page: str | int
+    content_type: str
+    score: float
+
+
+class QueryResponse(BaseModel):
+    answer: str
+    sources: list[SourceResponse]
+
+
+class IngestResponse(BaseModel):
+    status: str
+    session_id: str
+    doc_id: str
+    file_name: str
+    total_pages: int
+    total_chunks: int
+    images_extracted: int
