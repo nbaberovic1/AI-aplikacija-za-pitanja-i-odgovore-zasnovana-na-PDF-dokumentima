@@ -39,7 +39,7 @@ def test_rag_query_success(mock_vector_store, mock_rag_chain):
     test_query = "Šta je RAG i kako radi?"
     test_top_k = 2
 
-    result = rag_query(query=test_query, top_k=test_top_k)
+    result = rag_query(query=test_query, session_id="12345", top_k=test_top_k)
 
     assert result["answer"] == "RAG koristi vektorsku pretragu. [Izvor: Stranica 1, ID: 12345_attention_paper]"
     assert len(result["sources"]) == 2
@@ -52,7 +52,9 @@ def test_rag_query_success(mock_vector_store, mock_rag_chain):
     assert first_source["score"] == 0.1235  
 
     mock_vector_store.similarity_search_with_score.assert_called_once_with(
-        test_query, k=test_top_k
+        test_query,
+        k=test_top_k,
+        filter={"session_id": "12345"}
     )
 
     mock_rag_chain.invoke.assert_called_once()
@@ -75,7 +77,7 @@ def test_rag_query_empty_context(mock_vector_store, mock_rag_chain):
 
     test_query = "Kakvo je radno vrijeme studentske službe?"
 
-    result = rag_query(query=test_query, top_k=3)
+    result = rag_query(query=test_query, session_id="12345", top_k=3)
 
     assert result["answer"] == "Nažalost, nemam dovoljno informacija u dokumentu za odgovor na ovo pitanje."
     assert result["sources"] == []  

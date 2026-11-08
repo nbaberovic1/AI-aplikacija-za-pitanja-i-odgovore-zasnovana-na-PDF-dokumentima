@@ -27,9 +27,13 @@ ODGOVOR:"""
 rag_chain = prompt_template | chat_llm | output_parser
 
 
-def rag_query(query: str, top_k: int = 3):
+def rag_query(query: str, session_id:str, top_k: int = 3):
 
-    results_with_scores = vector_store.similarity_search_with_score(query, k=top_k)
+    results_with_scores = vector_store.similarity_search_with_score(
+        query, 
+        k=top_k,
+        filter={"session_id": session_id}
+    )
     
     context_blocks = []
     sources = []
