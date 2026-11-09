@@ -24,19 +24,19 @@ async def upload_document(
 
     try:
         result = save_and_process_uploaded_pdf(
-            file_obj=file.file,
+            file = file,
             session_id=session_id
         )
 
         return IngestResponse(
-            message="Document processed and indexed successfully.",
-            status= result.get("status", "success"),
-            session_id=session_id,
-            file_name=file.filename,
-            total_chunks=result.get("total_chunks", 0),
-            doc_id= result.get("doc_id", str(uuid.uuid4())),
-            total_pages= result.get("total_pages", 0),
-            images_extracted= result.get("images_extracted", 0)
+            message ="Document processed and indexed successfully.",
+            status = result.get("status", "success"),
+            session_id = session_id,
+            file_name = file.filename,
+            total_chunks = result.get("total_chunks", 0),
+            doc_id = result.get("doc_id", str(uuid.uuid4())),
+            total_pages = result.get("total_pages", 0),
+            images_extracted = result.get("images_extracted", 0)
         )
 
     except Exception as e:
