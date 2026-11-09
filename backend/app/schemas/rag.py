@@ -32,6 +32,7 @@ class QueryResponse(BaseModel):
 
 
 class IngestResponse(BaseModel):
+    message: str
     status: str
     session_id: str
     doc_id: str
