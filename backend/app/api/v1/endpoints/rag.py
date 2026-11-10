@@ -1,8 +1,9 @@
 import uuid
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, status
-from app.schemas.rag import QueryRequest, QueryResponse, IngestResponse
+from app.schemas.rag import QueryRequest, QueryResponse, IngestResponse, DeleteSessionResponse
 from app.services.ingestion import save_and_process_uploaded_pdf
 from app.services.rag_chain import rag_query
+from app.services.session import delete_session_data
 
 router = APIRouter()
 
@@ -45,7 +46,6 @@ async def upload_document(
             detail=f"An error occurred while processing the document: {str(e)}"
         )
 
-
 @router.post(
     "/query", 
     response_model=QueryResponse, 
@@ -69,4 +69,23 @@ async def query_rag(payload: QueryRequest):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"An error occurred while generating the answer: {str(e)}"
+        )
+
+@router.delete(
+    "/session/{session_id}",
+    response_model=DeleteSessionResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Delete all data and storage for a specific session",
+)
+async def clear_session(session_id: str):
+    try:
+        delete_session_data(session_id)
+        return DeleteSessionResponse(
+            message="Session vectors and associated file storage (images & pdfs) deleted successfully.",
+            session_id=session_id
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"An error occurred while cleaning up session data: {str(e)}"
         )
