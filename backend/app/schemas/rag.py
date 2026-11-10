@@ -40,3 +40,7 @@ class IngestResponse(BaseModel):
     total_pages: int
     total_chunks: int
     images_extracted: int
+
+class DeleteSessionResponse(BaseModel):
+    message: str = Field(...)
+    session_id: str = Field(...)
