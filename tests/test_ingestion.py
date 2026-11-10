@@ -5,10 +5,14 @@ import backend.app.services.ingestion as ingestion
 from pathlib import Path
 from unittest.mock import patch, mock_open
 from fastapi import UploadFile
-from backend.app.config import PDFS_DIR
+#from backend.app.config import PDFS_DIR
 
-PDF_PATH = os.path.join(PDFS_DIR, "attention_paper.pdf")
-PDF_S_PATH = os.path.join(PDFS_DIR, "12345_attention_paper.pdf")  
+TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
+TEST_STORAGE_DIR = os.path.join(TESTS_DIR, "test_storage")
+TEST_PDFS_DIR = os.path.join(TEST_STORAGE_DIR, "pdfs")
+
+PDF_PATH = os.path.join(TEST_PDFS_DIR, "attention_paper.pdf")
+PDF_S_PATH = os.path.join(TEST_PDFS_DIR, "12345_attention_paper.pdf")  
 
 @patch("backend.app.services.ingestion.vector_store")
 @patch("backend.app.services.ingestion.vision_llm")
@@ -39,7 +43,7 @@ def test_save_and_process_uploaded_pdf(mock_vision_llm, mock_vector_store, tmp_p
     assert mock_vision_llm.invoke.called
     assert mock_vector_store.add_documents.called
 
-    saved_images = list(tmp_img_dir.glob("*"))
+    saved_images = list(Path(os.path.join(tmp_img_dir, "12345")).glob("*"))
     assert len(saved_images) == 6
 
 def test_save_pdf(tmp_path, monkeypatch):
@@ -81,7 +85,7 @@ def test_extract_visuals_from_pdf(tmp_path, monkeypatch):
 
     monkeypatch.setattr("backend.app.services.ingestion.IMAGES_DIR", str(tmp_img_dir))
 
-    visuals, num_pages = ingestion.extract_visuals_from_pdf(PDF_S_PATH)
+    visuals, num_pages = ingestion.extract_visuals_from_pdf(PDF_S_PATH, "12345")
 
     assert num_pages == 15
     assert len(visuals) == 6
@@ -91,7 +95,7 @@ def test_extract_visuals_from_pdf(tmp_path, monkeypatch):
     assert visuals[0]["page"] == 3
     assert visuals[0]["type"] == "image"
 
-    saved_images = list(tmp_img_dir.glob("*"))
+    saved_images = list(Path(os.path.join(tmp_img_dir, "12345")).glob("*"))
     assert len(saved_images) == 6
 
 @patch("backend.app.services.ingestion.vision_llm")
@@ -103,7 +107,7 @@ def test_summarize_visuals(mock_vision_llm, tmp_path, monkeypatch):
     
     monkeypatch.setattr("backend.app.services.ingestion.IMAGES_DIR", str(tmp_img_dir))
     
-    visuals, num_pages = ingestion.extract_visuals_from_pdf(PDF_S_PATH)
+    visuals, num_pages = ingestion.extract_visuals_from_pdf(PDF_S_PATH, "12345")
     image_documents, image_ids = ingestion.summarize_visuals(visuals, session_id="12345")
 
     assert len(image_documents) == 6

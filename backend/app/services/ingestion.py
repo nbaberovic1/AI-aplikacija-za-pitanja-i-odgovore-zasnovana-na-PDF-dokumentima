@@ -21,7 +21,10 @@ def save_pdf(file: UploadFile, session_id: str) -> str:
     ext = Path(file.filename).suffix or ".pdf"
         
     unique_filename = f"{session_id}_{original_name}{ext}"
-    destination_path = os.path.join(PDFS_DIR, unique_filename)
+    session_dir = os.path.join(PDFS_DIR, session_id)
+    os.makedirs(session_dir, exist_ok=True)
+
+    destination_path = os.path.join(session_dir, unique_filename)
     
     with open(destination_path, "wb") as buffer:
         buffer.write(file.file.read())
@@ -75,9 +78,11 @@ def extract_structured_text_from_pdf(filepath: str, session_id: str) -> list:
 
     return chunked_documents, chunk_ids
 
-def extract_visuals_from_pdf(filepath: str) -> list:
+def extract_visuals_from_pdf(filepath: str, session_id: str) -> list:
 
     pdf_doc = pymupdf.open(filepath)
+    session_images_dir = os.path.join(IMAGES_DIR, session_id)
+    os.makedirs(session_images_dir, exist_ok=True)
     num_pages = len(pdf_doc)
     doc_id = Path(filepath).stem
 
@@ -91,7 +96,6 @@ def extract_visuals_from_pdf(filepath: str) -> list:
     for page_num in tqdm(range(num_pages), desc="Processing PDF images"):
 
         # extracting images from the page
-
         page = pdf_doc[page_num]
         image_list = page.get_images(full=True)
         valid_raster_found = False
@@ -105,7 +109,7 @@ def extract_visuals_from_pdf(filepath: str) -> list:
                 continue  # Skip images that are too small
 
             image_filename = f"p{page_num + 1}_image_xref{xref}.{base_image['ext']}"
-            image_path = os.path.join(IMAGES_DIR, image_filename)
+            image_path = os.path.join(session_images_dir, image_filename)
 
             with open(image_path, "wb") as img_file:
                 img_file.write(image_bytes)
@@ -135,7 +139,7 @@ def extract_visuals_from_pdf(filepath: str) -> list:
         if has_vector_chart or (not valid_raster_found and text_length < 200):
             pix = page.get_pixmap(dpi=200)
             page_render_filename = f"p{page_num + 1}_page_render.png"
-            page_render_path = os.path.join(IMAGES_DIR, page_render_filename)
+            page_render_path = os.path.join(session_images_dir, page_render_filename)
             pix.save(page_render_path)
             saved_visuals.append({
                 "doc_id": doc_id,
@@ -234,7 +238,7 @@ def summarize_visuals(visuals: list, session_id: str) -> list:
 
 def process_pdf(filepath: str, session_id: str) -> tuple:
     structured_text_documents, chunk_ids  = extract_structured_text_from_pdf(filepath, session_id)
-    visuals, num_pages = extract_visuals_from_pdf(filepath)
+    visuals, num_pages = extract_visuals_from_pdf(filepath, session_id)
     summarized_images_documents, image_ids = summarize_visuals(visuals, session_id)
     return structured_text_documents + summarized_images_documents, chunk_ids + image_ids, num_pages, len(summarized_images_documents)
 
