@@ -7,13 +7,19 @@ backend_dir = Path(__file__).resolve().parent.parent / "backend"
 if str(backend_dir) not in sys.path:
     sys.path.insert(0, str(backend_dir))
 
-from backend.app.main import app
-
+from app.main import app
 
 @pytest.fixture(scope="session")
 def client():
     with TestClient(app) as test_client:
         yield test_client
+
+@pytest.fixture(scope="session")
+def test_session_id(client):
+    session_id = "session-id"
+    yield session_id
+    
+    client.delete(f"/api/v1/endpoints/session/{session_id}")
 
 
 @pytest.fixture(scope="session")

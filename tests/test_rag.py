@@ -1,13 +1,38 @@
 from pathlib import Path
+from app.vectorstore import vector_store
 
-TEST_SESSION_ID = "session-id"
-
-
-def test_upload_invalid_file_type(client):
+def test_upload_invalid_file_type(client, test_session_id):
     response = client.post(
         "/api/v1/upload",
         files={"file": ("test.txt", b"Hello text content", "text/plain")},
-        data={"session_id": TEST_SESSION_ID},
+        data={"session_id": test_session_id},
     )
     assert response.status_code == 400
     assert response.json()["detail"] == "Unsupported file format. Only PDF files are allowed."
+
+def test_upload_pdf_success(client, sample_pdf_path, test_session_id):
+    with open(sample_pdf_path, "rb") as f:
+        response = client.post(
+            "/api/v1/upload",
+            files={"file": ("sample.pdf", f, "application/pdf")},
+            data={"session_id": test_session_id},
+        )
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["session_id"] == test_session_id
+    assert data["status"] == "success"
+    assert data["images_extracted"] == 1
+
+    pdf_session_dir = Path("backend/storage/pdfs") / test_session_id
+    images_session_dir = Path("backend/storage/images") / test_session_id
+
+    assert pdf_session_dir.exists() and pdf_session_dir.is_dir()
+    assert images_session_dir.exists() and images_session_dir.is_dir()
+    assert len(list(pdf_session_dir.glob("*"))) == 1
+    assert len(list(images_session_dir.glob("*"))) == 1
+
+    chroma_results = vector_store.get(where={"session_id": test_session_id})
+    
+    assert chroma_results["ids"] is not None
+    assert len(chroma_results["ids"]) > 0
