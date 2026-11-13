@@ -52,3 +52,19 @@ def test_query_rag_success(client, ingested_session):
     assert isinstance(data["answer"], str)
     assert "sources" in data
     assert isinstance(data["sources"], list)
+
+def test_delete_session_success(client, ingested_session):
+    """Tests if the DELETE endpoint successfully removes the session associated resources."""
+    pdf_dir = Path("backend/storage/pdfs") / ingested_session
+    images_dir = Path("backend/storage/images") / ingested_session
+
+    assert pdf_dir.exists() or images_dir.exists()
+
+    response = client.delete(f"/api/v1/session/{ingested_session}")
+    assert response.status_code == 200
+
+    assert not pdf_dir.exists()
+    assert not images_dir.exists()
+
+    chroma_results = vector_store.get(where={"session_id": ingested_session})
+    assert len(chroma_results["ids"]) == 0
