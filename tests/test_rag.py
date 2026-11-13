@@ -11,7 +11,7 @@ def test_upload_invalid_file_type(client, test_session_id):
     assert response.json()["detail"] == "Unsupported file format. Only PDF files are allowed."
 
 def test_upload_pdf_success(client, sample_pdf_path, test_session_id):
-    with open(sample_pdf_path, "rb") as f:
+    with open(sample_pdf_path(), "rb") as f:
         response = client.post(
             "/api/v1/upload",
             files={"file": ("sample.pdf", f, "application/pdf")},
@@ -36,3 +36,19 @@ def test_upload_pdf_success(client, sample_pdf_path, test_session_id):
     
     assert chroma_results["ids"] is not None
     assert len(chroma_results["ids"]) > 0
+
+def test_query_rag_success(client, ingested_session):
+    response = client.post(
+        "/api/v1/query",
+        json={
+            "session_id": ingested_session,
+            "query": "What is the main topic of this document?",
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "answer" in data
+    assert isinstance(data["answer"], str)
+    assert "sources" in data
+    assert isinstance(data["sources"], list)
