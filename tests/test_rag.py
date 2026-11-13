@@ -1,4 +1,5 @@
 from pathlib import Path
+import uuid
 from app.vectorstore import vector_store
 
 def test_upload_invalid_file_type(client, test_session_id):
@@ -68,3 +69,22 @@ def test_delete_session_success(client, ingested_session):
 
     chroma_results = vector_store.get(where={"session_id": ingested_session})
     assert len(chroma_results["ids"]) == 0
+
+def test_session_isolation(client, ingested_session):
+    """Tests that querying with a different session ID does not return data from another session."""
+    isolated_session_id = f"isolated-{uuid.uuid4().hex[:8]}"
+
+    response = client.post(
+        "/api/v1/query",
+        json={
+            "query": "Šta je glavna tema ovog dokumenta?",
+            "session_id": isolated_session_id
+        },
+    )
+
+    assert response.status_code in (200, 404)
+
+    if response.status_code == 200:
+        data = response.json()
+        if "sources" in data:
+            assert len(data["sources"]) == 0
