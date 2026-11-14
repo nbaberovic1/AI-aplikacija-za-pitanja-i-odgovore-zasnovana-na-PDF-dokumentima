@@ -82,9 +82,33 @@ def test_session_isolation(client, ingested_session):
         },
     )
 
-    assert response.status_code in (200, 404)
+    assert response.status_code == 200
 
-    if response.status_code == 200:
-        data = response.json()
-        if "sources" in data:
-            assert len(data["sources"]) == 0
+    #if response.status_code == 200:
+    data = response.json()
+    if "sources" in data:
+        assert len(data["sources"]) == 0
+
+def test_query_nonexistent_session(client):
+    """Tests that querying with a non-existent session ID returns an appropriate response."""
+    fake_session_id = f"nonexistent-{uuid.uuid4().hex[:8]}"
+
+    response = client.post(
+        "/api/v1/query",
+        json={
+            "session_id": fake_session_id,
+            "query": "Ima li ovdje ikakvih podataka?",
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "answer" in data
+
+def test_delete_nonexistent_session(client):
+    """Tests that deleting a non-existent session does not raise FileNotFoundError / 500."""
+    fake_session_id = f"nonexistent-{uuid.uuid4().hex[:8]}"
+
+    response = client.delete(f"/api/v1/session/{fake_session_id}")
+
+    assert response.status_code == 200
