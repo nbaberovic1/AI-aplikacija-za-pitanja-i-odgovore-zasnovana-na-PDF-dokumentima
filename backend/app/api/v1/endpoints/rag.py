@@ -59,10 +59,11 @@ async def query_rag(payload: QueryRequest):
             session_id=payload.session_id, 
             top_k=payload.top_k
         )
-
+        
         return QueryResponse(
             answer=result["answer"],
-            sources=result["sources"]
+            has_answer=result["has_answer"],
+            used_pages=result["used_pages"]
         )
 
     except Exception as e:

@@ -11,5 +11,6 @@ vision_llm = ChatGoogleGenerativeAI(
 
 chat_llm = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash",
-    temperature=0.2
+    temperature=0.2,
+    model_kwargs={"response_mime_type": "application/json"}
 )

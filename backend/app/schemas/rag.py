@@ -17,18 +17,19 @@ class QueryRequest(BaseModel):
         le=10, 
         description="Number of relevant chunks to retrieve from the vector store"
     )
-
+"""
 class SourceResponse(BaseModel):
     doc_id: str
     file_name: str
     page: str | int
     content_type: str
     score: float
-
+"""
 
 class QueryResponse(BaseModel):
     answer: str
-    sources: list[SourceResponse]
+    has_answer: bool = True
+    used_pages: list[int] = []
 
 
 class IngestResponse(BaseModel):
