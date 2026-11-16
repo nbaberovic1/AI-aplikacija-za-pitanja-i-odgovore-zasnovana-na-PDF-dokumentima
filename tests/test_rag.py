@@ -51,8 +51,10 @@ def test_query_rag_success(client, ingested_session):
     data = response.json()
     assert "answer" in data
     assert isinstance(data["answer"], str)
-    assert "sources" in data
-    assert isinstance(data["sources"], list)
+    assert "used_pages" in data
+    assert isinstance(data["used_pages"], list)
+    assert "has_answer" in data
+    assert data["has_answer"] == True
 
 def test_delete_session_success(client, ingested_session):
     """Tests if the DELETE endpoint successfully removes the session associated resources."""
@@ -84,10 +86,11 @@ def test_session_isolation(client, ingested_session):
 
     assert response.status_code == 200
 
-    #if response.status_code == 200:
     data = response.json()
-    if "sources" in data:
-        assert len(data["sources"]) == 0
+    if "used_pages" in data:
+        assert len(data["used_pages"]) == 0
+    if "has_answer" in data:
+        assert data["has_answer"] is False
 
 def test_query_nonexistent_session(client):
     """Tests that querying with a non-existent session ID returns an appropriate response."""
@@ -104,6 +107,10 @@ def test_query_nonexistent_session(client):
     assert response.status_code == 200
     data = response.json()
     assert "answer" in data
+    assert "has_answer" in data
+    assert data["has_answer"] is False
+    assert "used_pages" in data
+    assert len(data["used_pages"]) == 0
 
 def test_delete_nonexistent_session(client):
     """Tests that deleting a non-existent session does not raise FileNotFoundError / 500."""

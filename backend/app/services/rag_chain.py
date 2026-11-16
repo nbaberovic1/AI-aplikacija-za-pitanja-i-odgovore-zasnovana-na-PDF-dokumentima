@@ -7,7 +7,7 @@ import json
 output_parser = StrOutputParser()
 
 prompt_template = PromptTemplate.from_template(
-    PROMPT_TEMPLATE = """Ti si stručni AI asistent za analizu dokumenata.
+    """Ti si stručni AI asistent za analizu dokumenata.
     Odgovori na korisničko pitanje ISKLJUČIVO na osnovu priloženog konteksta.
 
     Sigurnosna pravila (strogo obavezno):
