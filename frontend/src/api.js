@@ -1,6 +1,6 @@
 const API_BASE_URL = "http://localhost:8000/api/v1";
 
-export async function uploadDocument(file, sessionId) {
+export async function uploadPDF(file, sessionId) {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("session_id", sessionId);
@@ -18,7 +18,7 @@ export async function uploadDocument(file, sessionId) {
   return response.json();
 }
 
-export async function queryRag(sessionId, query, topK = 3) {
+export async function askQuestion(sessionId, query, topK = 5) {
   const response = await fetch(`${API_BASE_URL}/query`, {
     method: "POST",
     headers: {
