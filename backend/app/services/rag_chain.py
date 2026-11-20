@@ -65,7 +65,7 @@ def format_rag_response(raw_text: str) -> dict:
             "used_pages": []
         }
 
-def rag_query(query: str, session_id:str, top_k: int = 5) -> dict:
+def rag_query(query: str, session_id:str, top_k: int = 5, return_context: bool = False) -> dict:
 
     results_with_scores = vector_store.similarity_search_with_score(
         query, 
@@ -91,4 +91,9 @@ def rag_query(query: str, session_id:str, top_k: int = 5) -> dict:
         "query": query
     })
 
-    return format_rag_response(answer_text)
+    result = format_rag_response(answer_text)
+
+    if return_context:
+        result["retrieved_context"] = full_context
+
+    return result
