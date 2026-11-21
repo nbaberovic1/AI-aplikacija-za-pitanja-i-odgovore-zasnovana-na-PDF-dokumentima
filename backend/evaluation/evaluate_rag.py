@@ -9,7 +9,6 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.services.rag_chain import rag_query
 from app.services.ingestion import save_and_process_uploaded_pdf
 from app.services.session import delete_session_data
-from backend.app.services import ingestion
 
 load_dotenv()
 
