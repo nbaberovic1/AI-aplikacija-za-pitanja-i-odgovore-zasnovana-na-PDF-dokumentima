@@ -63,7 +63,7 @@ def calculate_page_f1(expected_pages: List[int], used_pages: List[int]) -> float
 def build_judge_chain():
     """Initialize an independent LLM judge with deterministic settings (temperature=0.0)."""
     judge_llm = ChatGoogleGenerativeAI(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         temperature=0.0
     )
     return judge_llm.with_structured_output(JudgeEvaluation)
@@ -124,9 +124,9 @@ def run_evaluation(
             
                     ingestion_result = save_and_process_uploaded_pdf(file=upload_file, session_id=TEST_SESSION_ID)
 
-        if not ingestion_result.get("success", False):
-            raise RuntimeError(f"Greška prilikom ingestije PDF-a: {ingestion_result.get('error', 'Nepoznata greška')}")
-
+        if ingestion_result.get("status", "error") == "error":
+            raise RuntimeError(f"Greška prilikom ingestije PDF-a: {ingestion_result.get('message', 'Nepoznata greška')}")
+        
         print(f"Pokrećem RAG evaluaciju na {len(dataset)} testnih slučajeva...\n")
 
         for item in dataset:
@@ -140,7 +140,7 @@ def run_evaluation(
             # Measure end-to-end response latency of the RAG pipeline
             start_time = time.perf_counter()
 
-            rag_output = rag_query(question)
+            rag_output = rag_query(question, session_id=TEST_SESSION_ID, top_k=5, return_context=True)
 
             latency = round(time.perf_counter() - start_time, 2)
 

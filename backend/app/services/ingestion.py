@@ -137,7 +137,7 @@ def extract_visuals_from_pdf(filepath: str, session_id: str) -> list:
         text_length = len(page.get_text().strip())
 
         if has_vector_chart or (not valid_raster_found and text_length < 200):
-            pix = page.get_pixmap(dpi=200)
+            pix = page.get_pixmap(dpi=150)
             page_render_filename = f"p{page_num + 1}_page_render.png"
             page_render_path = os.path.join(session_images_dir, page_render_filename)
             pix.save(page_render_path)
@@ -207,7 +207,11 @@ def summarize_visuals(visuals: list, session_id: str) -> list:
         img_path = visual["path"]
 
         # Getting the textual summary from Gemini
-        summary_text = summarize_image_with_gemini(img_path)
+        try:
+            summary_text = summarize_image_with_gemini(img_path)
+        except Exception as img_err:
+            print(f"Upozorenje: Preskačem opis slike {img_path} zbog greške: {img_err}")
+            continue
         
         if not summary_text:
             continue
