@@ -2,7 +2,7 @@
 
 A web application for grounded question answering over PDF documents (text, tables, embedded images, and vector diagrams) built on a **Multimodal Retrieval-Augmented Generation (RAG)** pipeline. Answers are strictly grounded in the uploaded document, returned as **Pydantic-validated JSON** with explicit source page citations, and protected against out-of-context hallucinations and prompt-injection attempts.
 
-> Bachelor's Thesis (*Završni rad – Prvi ciklus studija*), Faculty of Electrical Engineering, University of Sarajevo (Dec 2026).  
+> Bachelor's Thesis (*Završni rad – Prvi ciklus studija*), Faculty of Electrical Engineering, University of Sarajevo (2026).  
 > Original title: *AI aplikacija za pitanja i odgovore zasnovana na PDF dokumentima*.
 
 ## Key Features
