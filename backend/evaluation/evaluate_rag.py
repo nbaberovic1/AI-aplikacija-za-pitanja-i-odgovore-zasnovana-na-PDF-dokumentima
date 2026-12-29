@@ -63,7 +63,7 @@ def calculate_page_f1(expected_pages: List[int], used_pages: List[int]) -> float
 def build_judge_chain():
     """Initialize an independent LLM judge with deterministic settings (temperature=0.0)."""
     judge_llm = ChatGoogleGenerativeAI(
-        model="gemini-3.8-flash",
+        model="gemini-4-hydrogen",
         temperature=0.0
     )
     return judge_llm.with_structured_output(JudgeEvaluation)
@@ -100,7 +100,6 @@ def evaluate_with_judge(
     """
     return judge_chain.invoke(prompt)
 
-
 # --- Main evaluation loop ---
 def run_evaluation(
     dataset_path: Path = EVAL_DIR / "eval_dataset.json",
@@ -128,7 +127,7 @@ def run_evaluation(
             raise RuntimeError(f"Greška prilikom ingestije PDF-a: {ingestion_result.get('message', 'Nepoznata greška')}")
         
         print(f"Pokrećem RAG evaluaciju na {len(dataset)} testnih slučajeva...\n")
-
+        
         for item in dataset:
             q_id = item["id"]
             category = item["category"]
@@ -143,6 +142,8 @@ def run_evaluation(
             rag_output = rag_query(question, session_id=TEST_SESSION_ID, top_k=5, return_context=True)
 
             latency = round(time.perf_counter() - start_time, 2)
+
+            time.sleep(3)
 
             actual_answer = rag_output.get("answer", "")
             actual_has_answer = rag_output.get("has_answer", False)
@@ -203,7 +204,7 @@ def run_evaluation(
                 f"Faithfulness: {faithfulness:.2f} | Page F1: {page_f1:.2f} | Vrijeme: {latency}s")
     except Exception as fatal_err:
         print(f"\nKritična greška tokom evaluacije: {fatal_err}")
-
+    
     finally:
         # Always clean up the benchmark session from the vector store
         delete_session_data(TEST_SESSION_ID)
